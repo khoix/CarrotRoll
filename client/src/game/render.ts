@@ -9,6 +9,9 @@ import { SpriteCache, blit, drawCarrotFace, drawRabbit, type PowerupType } from 
 import { ATTRACT_FADE_THRESHOLD, COUNTDOWN_MS, type GameEngine } from "./engine";
 import { BOSS_SURVIVE_S, type ParticleKind, type TierTheme } from "./tiers";
 
+/** The giant carrot's bottom edge (#EA580C under its 18% bottom shade). */
+export const CARROT_BOTTOM_COLOR = "#C0480A";
+
 const CROSSFADE_S = 2;
 
 type Ambient = { x: number; y: number; vx: number; vy: number; size: number; phase: number; spin: number; hue: number };
@@ -242,6 +245,12 @@ export class Renderer {
     ctx.save();
     ctx.translate(W / 2, e.giantCarrot.y + 60);
     ctx.drawImage(this.getCarrotBody(S.scale), -W / 2 - 20, -60, W + 40, 120);
+    // When it bobs up, carry its bottom edge down to the screen's edge (no strip of ground under it)
+    const below = e.H - (e.giantCarrot.y + 120);
+    if (below > 0) {
+      ctx.fillStyle = CARROT_BOTTOM_COLOR;
+      ctx.fillRect(-W / 2 - 20, 58, W + 40, below + 4);
+    }
     const rollOffset = (60 - ((time / 5) % 60)) % 60;
     ctx.save();
     ctx.beginPath();

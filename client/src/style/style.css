@@ -141,10 +141,9 @@
   height: 100dvh;
   overscroll-behavior: none;
 }
-/* On the full-screen play page the ending fills the game area, which can be taller than the
-   reported viewport (iOS home-screen apps, see fitIosHomeScreenApp) */
-.game-root--fill > .ending-overlay {
-  position: absolute;
+/* Its backdrop (seen only in sub-pixel gaps around the stage) matches the edge colour too */
+.game-root.game-root--fill {
+  background: var(--play-edge, #111827);
 }
 .game-stage {
   container-type: inline-size;
