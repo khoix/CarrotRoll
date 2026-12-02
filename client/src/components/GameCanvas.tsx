@@ -106,22 +106,11 @@ function loadQuality(): Quality {
 
 const SCROLLER_SPEED = 50;
 
-/**
- * iOS home-screen apps with the translucent status bar report a viewport (100dvh, innerHeight)
- * that is short of the screen by about the status bar's height, which left a bar of page
- * background under the game. There, size the game to the real screen instead.
- */
-function fitIosHomeScreenApp(container: HTMLElement) {
-  const nav = navigator as Navigator & { standalone?: boolean };
-  const ios = /iP(hone|od|ad)/.test(nav.userAgent) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
-  const homeScreen = nav.standalone === true || !!window.matchMedia?.("(display-mode: standalone)").matches || !!window.matchMedia?.("(display-mode: fullscreen)").matches;
-  if (!ios || !homeScreen) return;
-  const portrait = window.innerHeight >= window.innerWidth;
-  // screen.width/height are the portrait dimensions on iOS whatever the orientation
-  const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const gap = screenH - window.innerHeight;
-  container.style.height = gap > 0 && gap < 120 ? `${screenH}px` : "";
-}
+/** iPhone / iPad (iPadOS reports a Mac with touch). */
+const IS_IOS =
+  typeof navigator !== "undefined" &&
+  (/iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+
 
 interface GameCanvasProps {
   onStateChange?: (state: GameState) => void;
@@ -387,7 +376,6 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(
       const canvas = canvasRef.current;
       const stage = stageRef.current;
       if (!container || !canvas || !stage) return;
-      if (fillViewport) fitIosHomeScreenApp(container);
       const cw = container.clientWidth;
       const ch = container.clientHeight;
       if (cw <= 0 || ch <= 0) return;
@@ -533,6 +521,9 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(
       // Adaptive quality: rolling average of frame time while playing.
       let slowMs = 0;
       let avg = 16.7;
+      let edgeColor = "";
+      let edgeFrame = 0;
+      const sampleEdge = fillViewport && IS_IOS;
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
@@ -546,6 +537,28 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(
         const st = gameStateRef.current;
         const active = st === "playing" || st === "countdown";
         const isPaused = pausedRef.current;
+
+        // iOS home-screen apps show a strip of page under the game (their viewport is short of the
+        // screen, and nothing can be drawn there). Paint it the colour of the game's bottom row,
+        // sampled a few times a second, so it reads as part of the game; black during the ending.
+        if (sampleEdge && (st === "level20_ending" || ++edgeFrame % 15 === 0)) {
+          let edge = "#000000";
+          if (st !== "level20_ending") {
+            const row = ctx.getImageData(0, canvas.height - 1, canvas.width, 1).data;
+            let rr = 0, gg = 0, bb = 0, n = 0;
+            for (let i = 0; i < row.length; i += 32) {
+              rr += row[i];
+              gg += row[i + 1];
+              bb += row[i + 2];
+              n++;
+            }
+            edge = n ? `rgb(${Math.round(rr / n)},${Math.round(gg / n)},${Math.round(bb / n)})` : "#111827";
+          }
+          if (edge !== edgeColor) {
+            edgeColor = edge;
+            document.documentElement.style.setProperty("--play-edge", edge);
+          }
+        }
 
         if (active && !isPaused) e.advance(dt);
         else if (!active && st !== "level20_ending") e.advanceEffects(dt);
@@ -594,8 +607,11 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(
         }
       };
       raf = requestAnimationFrame(frame);
-      return () => cancelAnimationFrame(raf);
-    }, [applyLayout]);
+      return () => {
+        cancelAnimationFrame(raf);
+        document.documentElement.style.removeProperty("--play-edge");
+      };
+    }, [applyLayout, fillViewport]);
 
     // --- Coordinate mapping ---
     const clientToWorld = useCallback((clientX: number, clientY: number) => {
