@@ -1,6 +1,11 @@
 /* Mobile-layout styles: narrow viewports (< 768px) and touch-first devices such as tablets.
    Keep this query in step with useIsMobile in hooks/use-mobile.tsx. */
 /* Play page: lock page scroll at every size (the game fills the viewport on touch devices) */
+/* Dark behind the game, so no light page background can show around its edges */
+html:has(.play-page),
+body:has(.play-page) {
+  background: #111827;
+}
 body:has(.play-page) {
   overflow: hidden !important;
   position: fixed !important;
