@@ -106,6 +106,23 @@ function loadQuality(): Quality {
 
 const SCROLLER_SPEED = 50;
 
+/**
+ * iOS home-screen apps with the translucent status bar report a viewport (100dvh, innerHeight)
+ * that is short of the screen by about the status bar's height, which left a bar of page
+ * background under the game. There, size the game to the real screen instead.
+ */
+function fitIosHomeScreenApp(container: HTMLElement) {
+  const nav = navigator as Navigator & { standalone?: boolean };
+  const ios = /iP(hone|od|ad)/.test(nav.userAgent) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+  const homeScreen = nav.standalone === true || !!window.matchMedia?.("(display-mode: standalone)").matches || !!window.matchMedia?.("(display-mode: fullscreen)").matches;
+  if (!ios || !homeScreen) return;
+  const portrait = window.innerHeight >= window.innerWidth;
+  // screen.width/height are the portrait dimensions on iOS whatever the orientation
+  const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const gap = screenH - window.innerHeight;
+  container.style.height = gap > 0 && gap < 120 ? `${screenH}px` : "";
+}
+
 interface GameCanvasProps {
   onStateChange?: (state: GameState) => void;
   /** Start the game on mount (or behind the tap-to-start gate when `startGate` is set). */
@@ -370,6 +387,7 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(
       const canvas = canvasRef.current;
       const stage = stageRef.current;
       if (!container || !canvas || !stage) return;
+      if (fillViewport) fitIosHomeScreenApp(container);
       const cw = container.clientWidth;
       const ch = container.clientHeight;
       if (cw <= 0 || ch <= 0) return;

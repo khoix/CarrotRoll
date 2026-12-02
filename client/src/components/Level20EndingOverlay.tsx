@@ -578,7 +578,7 @@ export default function Level20EndingOverlay({ captureDataUrl, forceMobile, onCo
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] pointer-events-none"
+      className="ending-overlay fixed inset-0 z-[100] pointer-events-none"
       initial={{ opacity: 1 }}
       animate={{
         opacity: phase === "fadeout" ? 0 : 1,
