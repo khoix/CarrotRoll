@@ -3,42 +3,43 @@
   "input": "keys",
   "runs": 200,
   "seed0": 1000,
-  "date": "2026-11-26",
+  "date": "2026-12-03",
   "summaries": [
     {
       "bot": "casual",
       "runs": 200,
       "finalLevel": 25,
-      "endingRate": 10,
+      "endingRate": 11,
       "levelMedian": 17,
-      "levelP25": 14,
-      "levelP75": 22,
+      "levelP25": 15,
+      "levelP75": 23,
       "reachRate": {
         "L5": 98,
-        "L10": 96,
-        "L15": 74,
-        "L20": 35,
-        "L25": 13
+        "L10": 95,
+        "L15": 75,
+        "L20": 39,
+        "L25": 16
       },
       "secondsPerLevel": {
         "L1-5": 23,
         "L6-10": 19,
         "L11-15": 22,
-        "L16-20": 21,
+        "L16-20": 22,
         "L21-25": 21
       },
       "deaths": {
-        "ball": 16,
-        "burr": 12,
-        "beet": 1,
-        "spike": 33,
+        "ball": 15,
+        "spike": 34,
+        "burr": 7,
+        "sprout_small": 18,
         "icicle": 7,
-        "cauliflower": 4,
-        "sprout_small": 12,
-        "lightning": 5,
-        "sprout": 2
+        "cauliflower": 5,
+        "sprout": 2,
+        "burr_small": 1,
+        "lightning": 2,
+        "beet": 1
       },
-      "medianRunMinutes": 6.3,
+      "medianRunMinutes": 6.4,
       "bosses": {
         "L5": {
           "fights": 195,
@@ -48,32 +49,32 @@
           "meanSeconds": 17
         },
         "L10": {
-          "fights": 191,
+          "fights": 190,
           "defeated": 56,
-          "survived": 35,
+          "survived": 34,
           "died": 9,
           "meanSeconds": 22
         },
         "L15": {
-          "fights": 130,
-          "defeated": 31,
-          "survived": 44,
-          "died": 25,
-          "meanSeconds": 24
-        },
-        "L20": {
-          "fights": 66,
-          "defeated": 24,
-          "survived": 67,
-          "died": 9,
-          "meanSeconds": 26
+          "fights": 132,
+          "defeated": 29,
+          "survived": 48,
+          "died": 23,
+          "meanSeconds": 25
         },
         "L25": {
-          "fights": 22,
-          "defeated": 9,
-          "survived": 68,
-          "died": 23,
-          "meanSeconds": 24
+          "fights": 28,
+          "defeated": 4,
+          "survived": 64,
+          "died": 32,
+          "meanSeconds": 26
+        },
+        "L20": {
+          "fights": 73,
+          "defeated": 23,
+          "survived": 58,
+          "died": 19,
+          "meanSeconds": 25
         }
       }
     },
@@ -81,36 +82,35 @@
       "bot": "expert",
       "runs": 200,
       "finalLevel": 25,
-      "endingRate": 64,
+      "endingRate": 59,
       "levelMedian": 25,
       "levelP25": 24,
       "levelP75": 25,
       "reachRate": {
         "L5": 100,
         "L10": 100,
-        "L15": 97,
-        "L20": 88,
-        "L25": 71
+        "L15": 95,
+        "L20": 83,
+        "L25": 73
       },
       "secondsPerLevel": {
         "L1-5": 20,
         "L6-10": 18,
-        "L11-15": 20,
+        "L11-15": 21,
         "L16-20": 20,
         "L21-25": 20
       },
       "deaths": {
-        "spike": 8,
-        "burr": 3,
-        "sprout_small": 6,
-        "ball": 7,
-        "icicle": 4,
-        "sprout": 1,
-        "lightning": 3,
-        "beet": 2,
-        "cauliflower": 4
+        "ball": 8,
+        "cauliflower": 2,
+        "burr": 4,
+        "icicle": 6,
+        "spike": 9,
+        "sprout_small": 9,
+        "sprout": 2,
+        "lightning": 2
       },
-      "medianRunMinutes": 8.4,
+      "medianRunMinutes": 8.6,
       "bosses": {
         "L5": {
           "fights": 199,
@@ -122,30 +122,30 @@
         "L10": {
           "fights": 199,
           "defeated": 65,
-          "survived": 33,
-          "died": 2,
+          "survived": 32,
+          "died": 3,
           "meanSeconds": 21
         },
         "L15": {
-          "fights": 168,
-          "defeated": 41,
-          "survived": 55,
-          "died": 4,
-          "meanSeconds": 26
+          "fights": 170,
+          "defeated": 42,
+          "survived": 52,
+          "died": 5,
+          "meanSeconds": 25
         },
         "L20": {
-          "fights": 166,
-          "defeated": 29,
-          "survived": 66,
-          "died": 5,
+          "fights": 157,
+          "defeated": 21,
+          "survived": 78,
+          "died": 1,
           "meanSeconds": 28
         },
         "L25": {
           "fights": 133,
-          "defeated": 5,
-          "survived": 84,
-          "died": 11,
-          "meanSeconds": 28
+          "defeated": 8,
+          "survived": 71,
+          "died": 21,
+          "meanSeconds": 26
         }
       }
     }

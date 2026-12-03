@@ -611,34 +611,40 @@ export class GameEngine {
 
     this.updatePlayerMovement(dt);
 
-    // Timers
-    if (p.shieldTimer > 0) p.shieldTimer = Math.max(0, p.shieldTimer - dt);
-    if (p.speedBoostTimer > 0) {
-      p.speedBoostTimer = Math.max(0, p.speedBoostTimer - dt);
-      if (p.speedBoostTimer <= 0) {
+    // Timers. Power-ups and other status effects only run down while you're playing: they hold
+    // during a boss intermission and the Ready / Set / Go before a level, so a power-up carried
+    // out of a boss fight keeps all its time for the next level.
+    if (!isCountdown && !this.intermission) {
+      if (p.shieldTimer > 0) p.shieldTimer = Math.max(0, p.shieldTimer - dt);
+      if (p.speedBoostTimer > 0) {
+        p.speedBoostTimer = Math.max(0, p.speedBoostTimer - dt);
+        if (p.speedBoostTimer <= 0) {
+          p.speed = this.baseSpeed;
+          this.setLoop("rapid_rabbit_loop", false);
+        }
+      } else {
         p.speed = this.baseSpeed;
-        this.setLoop("rapid_rabbit_loop", false);
       }
-    } else {
-      p.speed = this.baseSpeed;
+      if (p.blasterTimer > 0) p.blasterTimer = Math.max(0, p.blasterTimer - dt);
+      if (p.attractTimer > 0) p.attractTimer = Math.max(0, p.attractTimer - dt);
+      if (p.attractTimer <= 0) this.setLoop("attract_loop", false);
+      if (p.invincible) {
+        p.invincibilityTimer -= dt;
+        if (p.invincibilityTimer <= 0) p.invincible = false;
+      }
+      if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
+      if (p.reflectTimer > 0) p.reflectTimer = Math.max(0, p.reflectTimer - dt);
+      if (p.slowTimer > 0) p.slowTimer = Math.max(0, p.slowTimer - dt);
+      if (p.rainTimer > 0) p.rainTimer = Math.max(0, p.rainTimer - dt);
+      if (p.doubleTimer > 0) p.doubleTimer = Math.max(0, p.doubleTimer - dt);
+      if (p.shrinkTimer > 0) {
+        p.shrinkTimer = Math.max(0, p.shrinkTimer - dt);
+        if (p.shrinkTimer <= 0) this.resizePlayer(PLAYER_SIZE);
+      }
+      if (this.decoy && t > this.decoy.until) this.decoy = null;
+    } else if (this.decoy) {
+      this.decoy.until += dt * 1000;
     }
-    if (p.blasterTimer > 0) p.blasterTimer = Math.max(0, p.blasterTimer - dt);
-    if (p.attractTimer > 0) p.attractTimer = Math.max(0, p.attractTimer - dt);
-    if (p.attractTimer <= 0) this.setLoop("attract_loop", false);
-    if (p.invincible) {
-      p.invincibilityTimer -= dt;
-      if (p.invincibilityTimer <= 0) p.invincible = false;
-    }
-    if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
-    if (p.reflectTimer > 0) p.reflectTimer = Math.max(0, p.reflectTimer - dt);
-    if (p.slowTimer > 0) p.slowTimer = Math.max(0, p.slowTimer - dt);
-    if (p.rainTimer > 0) p.rainTimer = Math.max(0, p.rainTimer - dt);
-    if (p.doubleTimer > 0) p.doubleTimer = Math.max(0, p.doubleTimer - dt);
-    if (p.shrinkTimer > 0) {
-      p.shrinkTimer = Math.max(0, p.shrinkTimer - dt);
-      if (p.shrinkTimer <= 0) this.resizePlayer(PLAYER_SIZE);
-    }
-    if (this.decoy && t > this.decoy.until) this.decoy = null;
     if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 1000);
     if (this.comboChain > 0 && t > this.comboUntil) this.comboChain = 0;
 
@@ -1440,7 +1446,6 @@ export class GameEngine {
     this.projectiles = [];
     this.obstacles = this.obstacles.filter((o) => o.active && !HARMFUL.has(o.type));
     this.collectibles = [];
-    this.decoy = null;
     this.wind = null;
     this.comboChain = 0;
     this.giantCarrot.face = 0;
